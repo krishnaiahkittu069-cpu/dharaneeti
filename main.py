@@ -30,10 +30,11 @@ app.include_router(auth_router)
 app.include_router(dashboard_router)
 import os
 
-origins = ["http://127.0.0.1:5500", "http://localhost:5500"]
-if os.getenv("FRONTEND_URL"):
-    origins.append(os.getenv("FRONTEND_URL"))
-
+origins = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://dharaneeti-app.onrender.com"
+]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
