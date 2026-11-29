@@ -8,7 +8,7 @@
 
 const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
     ? "http://127.0.0.1:8000"
-    : "https://YOUR-BACKEND.onrender.com";
+    : "https://dharaneeti.onrender.com";
 // ---------- login check ----------
 const token = localStorage.getItem("access_token");
 const myAirline = localStorage.getItem("airline");   // "my flight"

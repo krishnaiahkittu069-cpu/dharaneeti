@@ -3,7 +3,7 @@ if (localStorage.getItem("access_token") && localStorage.getItem("airline")) {
 }
 const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
     ? "http://127.0.0.1:8000"
-    : "https://YOUR-BACKEND.onrender.com";
+    : "https://dharaneeti.onrender.com";
 function showRegister() {
     document.getElementById("login").classList.add("hidden");
     document.getElementById("register").classList.remove("hidden");
