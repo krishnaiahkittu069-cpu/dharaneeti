@@ -1,0 +1,325 @@
+:root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1a2233;
+    --muted: #667085;
+    --line: #e3e8f0;
+    --accent: #2563eb;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ---------- Left menu ---------- */
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    background: linear-gradient(180deg, #14284d, #263f70);
+    padding: 30px 20px;
+    color: white;
+}
+
+.sidebar h2 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    color: #d1dcf5;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 17px;
+    margin: 12px 0;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.sidebar a:hover,
+.sidebar .active {
+    background: linear-gradient(90deg, #5078ed, #7955df);
+}
+
+/* ---------- Main area ---------- */
+.main {
+    margin-left: 240px;
+    padding: 30px;
+    max-width: 1250px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 15px;
+}
+
+.header h1 {
+    font-size: 28px;
+}
+
+.header p {
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.user-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+}
+
+.airline-badge {
+    background: var(--accent);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* ---------- 4 summary cards ---------- */
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.kpi .label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.kpi .value {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.kpi .value.small {
+    font-size: 19px;
+    padding-top: 5px;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.panel h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.tag {
+    font-size: 11px;
+    font-weight: normal;
+    background: var(--line);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-left: 6px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.chart {
+    position: relative;
+    height: 260px;
+}
+
+.insights {
+    padding-left: 20px;
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+.note {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 4px 0 20px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1000px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 650px) {
+    .sidebar { position: static; width: 100%; height: auto; }
+    .main { margin-left: 0; padding: 18px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .kpis { grid-template-columns: 1fr; }
+}
+
+/* ===== ADDED for Predict Fare and My Flights pages (dashboard looks the same) ===== */
+:root {
+    --good: #16a34a;
+    --bad: #dc2626;
+}
+
+.hidden { display: none; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+}
+
+.field select,
+.field input {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn:disabled { opacity: 0.6; cursor: wait; }
+
+.btn.ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+.msg { font-size: 13px; color: var(--bad); }
+.msg.ok { color: var(--good); }
+
+.kpi .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.b-good { background: #dcfce7; color: #15803d; }
+.b-fair { background: #dbeafe; color: #1d4ed8; }
+.b-bad  { background: #fee2e2; color: #b91c1c; }
+
+.action-line {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 12px 0 6px;
+}
+
+.reasons {
+    padding-left: 20px;
+    line-height: 1.8;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+.scroll { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+th { color: var(--muted); font-size: 12px; }
+
+.mine-row td { background: #eff6ff; font-weight: bold; }
+
+.good { color: var(--good); }
+.bad  { color: var(--bad); }
+
+.del-btn {
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 9px;
+    cursor: pointer;
+    color: var(--muted);
+}
+.hero {
+    height: 230px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    background:
+        linear-gradient(90deg, rgba(10,20,45,0.85) 0%, rgba(10,20,45,0.35) 55%, rgba(10,20,45,0) 100%),
+        url("india.png") center 40% / cover no-repeat;
+    display: flex;
+    align-items: center;
+    padding: 0 34px;
+    color: white;
+}
+.hero-text h2 { font-size: 32px; margin-bottom: 8px; }
+.hero-text p { max-width: 380px; font-size: 14px; line-height: 1.6; color: #e2e8f5; }

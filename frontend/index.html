@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dharaneeti</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>✈ Dharaneeti</h1>
+        <p>Airfare Intelligence Platform</p>
+
+        <div id="login">
+            <h2>Welcome Back!</h2>
+            <form id="loginForm">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p>New user? <span onclick="showRegister()">Register here</span></p>
+        </div>
+
+        <div id="register" class="hidden">
+            <h2>Create Account</h2>
+            <form id="registerForm">
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="password" placeholder="Password (minimum 8 characters)" minlength="8" required>
+
+                <!-- NEW: "my flight" -->
+                <select id="airline" required>
+                    <option value="" disabled selected>Select your airline</option>
+                    <option value="AirAsia">AirAsia</option>
+                    <option value="Air_India">Air India</option>
+                    <option value="GO_FIRST">GO FIRST</option>
+                    <option value="Indigo">Indigo</option>
+                    <option value="SpiceJet">SpiceJet</option>
+                    <option value="Vistara">Vistara</option>
+                </select>
+
+                <button type="submit">Register</button>
+            </form>
+            <p>Already registered? <span onclick="showLogin()">Login here</span></p>
+        </div>
+
+        <p id="message"></p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

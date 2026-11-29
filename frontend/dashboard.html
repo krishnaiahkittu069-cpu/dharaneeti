@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dharaneeti Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>✈ Dharaneeti</h2>
+    <p class="tagline">AIRLINE REVENUE MANAGEMENT</p>
+
+    <a class="active" href="dashboard.html">▦ Dashboard</a>
+    <a href="predict.html">✈ Predict Fare</a>
+    <a href="myflights.html">□ My Flights</a>
+    <a href="#" onclick="logout()">↪ Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div>
+           <h1>Business Dashboard</h1>
+<p>Your airline's performance, market position and revenue overview.</p>
+        </div>
+        <div class="user-box">
+            <span id="managerName">Revenue Manager</span>
+            <span class="airline-badge" id="airlineBadge">-</span>
+        </div>
+    </div>
+    <div class="hero">
+    <div class="hero-text">
+        <h2>Make every seat count.</h2>
+        <p>Price smarter across India's skies &mdash; see the market, predict fares and grow revenue.</p>
+    </div>
+</div>
+    <div class="kpis">
+        <div class="kpi">
+            <div class="label">My airline</div>
+            <div class="value" id="kpiAirline">...</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Busiest route</div>
+            <div class="value small" id="kpiRoute">...</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Top destination</div>
+            <div class="value" id="kpiDestination">...</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Business vs Economy</div>
+            <div class="value" id="kpiRatio">...</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Key insights</h3>
+        <ul class="insights" id="insights">
+            <li>Loading...</li>
+        </ul>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>Class-wise average fare</h3>
+            <div class="chart"><canvas id="classChart"></canvas></div>
+        </div>
+        <div class="panel">
+            <h3>Popular destinations</h3>
+            <div class="chart"><canvas id="destChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Busiest routes <span class="tag">top 5 by number of flights</span></h3>
+        <div class="chart"><canvas id="routeChart"></canvas></div>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>Fare index by days left <span class="tag">Economy vs Business</span></h3>
+            <div class="chart"><canvas id="indexChart"></canvas></div>
+        </div>
+        <div class="panel">
+            <h3>Competitor position <span class="tag">Economy average fare</span></h3>
+            <div class="chart"><canvas id="competitorChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>Revenue by route <span class="tag">my airline</span></h3>
+            <div class="chart"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="panel">
+            <h3>Economy fare by departure time</h3>
+            <div class="chart"><canvas id="timeChart"></canvas></div>
+        </div>
+    </div>
+
+    <p class="note">
+        All numbers come from the historical fare data. Each record is a flight listing,
+        so "popular" and "busiest" mean most listed, not most booked.
+        Revenue by route = total fare value of my airline's listed flights.
+    </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

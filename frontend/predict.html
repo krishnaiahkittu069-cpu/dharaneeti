@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dharaneeti - Predict Fare</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>✈ Dharaneeti</h2>
+    <p class="tagline">AIRLINE REVENUE MANAGEMENT</p>
+
+    <a href="dashboard.html">▦ Dashboard</a>
+    <a class="active" href="predict.html">✈ Predict Fare</a>
+    <a href="myflights.html">□ My Flights</a>
+    <a href="#" onclick="logout()">↪ Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div>
+            <h1>Predict Fare</h1>
+            <p>Predict fares for all 6 airlines, compare with the market and get a pricing recommendation.</p>
+        </div>
+        <div class="user-box">
+            <span id="managerName">Revenue Manager</span>
+            <span class="airline-badge" id="airlineBadge">-</span>
+        </div>
+    </div>
+
+    <!-- STEP 1: the manager fills the flight details -->
+    <div class="panel">
+        <h3>Flight details</h3>
+        <div class="form-grid">
+            <div class="field"><label>From</label><select id="source"></select></div>
+            <div class="field"><label>To</label><select id="destination"></select></div>
+            <div class="field"><label>Class</label><select id="travelClass"></select></div>
+            <div class="field"><label>Departure time</label><select id="departure"></select></div>
+            <div class="field"><label>Arrival time</label><select id="arrival"></select></div>
+            <div class="field"><label>Stops</label><select id="stops"></select></div>
+            <div class="field"><label>Duration (hours)</label><input type="number" id="duration" value="2.5" min="0.5" step="0.25"></div>
+            <div class="field"><label>Days left (1 - 49)</label><input type="number" id="daysLeft" value="15" min="1" max="49"></div>
+        </div>
+        <div class="actions">
+            <button class="btn" id="predictBtn" onclick="predictFare()">Predict fare</button>
+            <span class="msg" id="message"></span>
+        </div>
+    </div>
+
+    <!-- STEP 2: results (hidden until the first prediction) -->
+    <div id="results" class="hidden">
+
+        <div class="kpis">
+            <div class="kpi">
+                <div class="label">My airline fare</div>
+                <div class="value" id="kpiMine">-</div>
+                <div class="sub" id="kpiMineSub"></div>
+            </div>
+            <div class="kpi">
+                <div class="label">Cheapest flight</div>
+                <div class="value" id="kpiCheapest">-</div>
+                <div class="sub" id="kpiCheapestSub"></div>
+            </div>
+            <div class="kpi">
+                <div class="label">Route market average</div>
+                <div class="value" id="kpiAverage">-</div>
+                <div class="sub" id="kpiAverageSub"></div>
+            </div>
+            <div class="kpi">
+                <div class="label">My fare vs market</div>
+                <div class="value" id="kpiGap">-</div>
+                <div class="sub">Predicted fare vs route average</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h3>Pricing recommendation <span class="tag">rule-based</span></h3>
+                <div id="recommendation"></div>
+                <a class="btn ghost" href="myflights.html">Open in What-if calculator →</a>
+            </div>
+            <div class="panel">
+                <h3>Predicted fare by airline</h3>
+                <div class="chart"><canvas id="airlineChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Route analysis <span class="tag">predicted vs historical average</span></h3>
+            <div class="scroll"><table id="routeTable"></table></div>
+            <p class="note" id="routeNote"></p>
+        </div>
+    </div>
+
+    <!-- Every prediction is saved by the backend; here we show the last 5 -->
+    <div class="panel">
+        <h3>Recent predictions <span class="tag">saved automatically</span></h3>
+        <div class="scroll"><table id="historyTable"></table></div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script src="predict.js"></script>
+</body>
+</html>

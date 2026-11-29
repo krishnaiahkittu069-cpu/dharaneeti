@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dharaneeti - My Flights</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>✈ Dharaneeti</h2>
+    <p class="tagline">AIRLINE REVENUE MANAGEMENT</p>
+
+    <a href="dashboard.html">▦ Dashboard</a>
+    <a href="predict.html">✈ Predict Fare</a>
+    <a class="active" href="myflights.html">□ My Flights</a>
+    <a href="#" onclick="logout()">↪ Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div>
+            <h1>My Flights</h1>
+            <p>What-if calculator: change the fare or tickets and see the revenue and profit. Save the ones you like.</p>
+        </div>
+        <div class="user-box">
+            <span id="managerName">Revenue Manager</span>
+            <span class="airline-badge" id="airlineBadge">-</span>
+        </div>
+    </div>
+
+    <!-- WHAT-IF CALCULATOR -->
+    <div class="panel">
+        <h3>What-if revenue calculator</h3>
+
+        <!-- Route details -->
+        <div class="form-grid">
+            <div class="field"><label>From</label><select id="source"></select></div>
+            <div class="field"><label>To</label><select id="destination"></select></div>
+            <div class="field"><label>Class</label><select id="travelClass"></select></div>
+            <div class="field"><label>Departure time</label><select id="departure"></select></div>
+            <div class="field"><label>Stops</label><select id="stops"></select></div>
+            <div class="field"><label>Days left (1 - 49)</label><input type="number" id="daysLeft" value="15" min="1" max="49"></div>
+        </div>
+
+        <!-- Money details: change these and watch the results -->
+        <div class="form-grid">
+            <div class="field"><label>My ticket price (₹)</label><input type="number" id="price" value="5000" min="1"></div>
+            <div class="field"><label>Tickets sold (expected)</label><input type="number" id="tickets" value="120" min="1"></div>
+            <div class="field"><label>Operating cost of the flight (₹)</label><input type="number" id="cost" value="400000" min="1"></div>
+<div class="field"><label>Model fare (₹) - auto</label><input type="number" id="modelFare" readonly></div>        </div>
+
+        <div class="kpis">
+            <div class="kpi">
+                <div class="label">Revenue</div>
+                <div class="value" id="rRevenue">-</div>
+                <div class="sub">price × tickets</div>
+            </div>
+            <div class="kpi">
+                <div class="label">Profit</div>
+                <div class="value" id="rProfit">-</div>
+                <div class="sub">revenue − cost</div>
+            </div>
+            <div class="kpi">
+                <div class="label">Break-even tickets</div>
+                <div class="value" id="rBreakEven">-</div>
+                <div class="sub" id="rBreakEvenSub"></div>
+            </div>
+            <div class="kpi">
+                <div class="label">My fare vs model fare</div>
+                <div class="value" id="rVsModel">-</div>
+                <div class="sub">model fare = predicted fare for my airline</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" onclick="saveScenario()">💾 Save scenario</button>
+            <button class="btn ghost" onclick="loadLastPrediction()">Load last prediction</button>
+            <span class="msg" id="message"></span>
+        </div>
+        <p class="note" id="loadedNote"></p>
+    </div>
+
+    <!-- SAVED SCENARIOS (from the database) -->
+    <div class="panel">
+        <h3>Saved scenarios <span class="tag">saved in database</span></h3>
+
+        <div class="kpis">
+            <div class="kpi">
+                <div class="label">Saved scenarios</div>
+                <div class="value" id="sCount">-</div>
+            </div>
+            <div class="kpi">
+                <div class="label">Total revenue</div>
+                <div class="value" id="sRevenue">-</div>
+            </div>
+            <div class="kpi">
+                <div class="label">Total profit</div>
+                <div class="value" id="sProfit">-</div>
+            </div>
+        </div>
+
+        <div class="scroll"><table id="savedTable"></table></div>
+    </div>
+
+</div>
+
+<script src="myflights.js"></script>
+</body>
+</html>
