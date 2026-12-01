@@ -1,19 +1,10 @@
 // dashboard.js - draws the Dashboard tab
-// 1. Check login  2. Ask backend for numbers  3. Show cards, insights, charts
+// 1. Ask backend for numbers  2. Show cards, insights, charts
 
 const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
     ? "http://127.0.0.1:8000"
     : "https://dharaneeti.onrender.com";
-// ---------- STEP 1: login check ----------
-const token = localStorage.getItem("access_token");
-const myAirline = localStorage.getItem("airline");   // "my flight"
-
-if (!token || !myAirline) {
-    window.location.href = "index.html";
-}
-
-document.getElementById("managerName").textContent =
-    localStorage.getItem("user_name") || "Revenue Manager";
+// "my airline" comes from config.js (no login)
 
 
 // ---------- Small helper functions ----------
@@ -34,9 +25,7 @@ function average(numbers) {
 }
 
 async function getData(url) {
-    const response = await fetch(API + url, {
-        headers: { "Authorization": "Bearer " + token }
-    });
+    const response = await fetch(API + url);
     if (!response.ok) {
         throw new Error("Could not load " + url);
     }
@@ -73,11 +62,16 @@ function barChart(canvasId, labels, values, colors, horizontal) {
 
 
 // ---------- STEP 3a: the 4 summary cards ----------
-function showCards(data, economyFare, businessFare) {
+function showCards(data, economyFare, businessFare, economyDays) {
     const topRoute = data.busiest_routes[0];
     const topDestination = data.destinations[0];
 
-    document.getElementById("kpiAirline").textContent = niceName(myAirline);
+    // Best time to book: how much cheaper is 31+ days ahead than the last 3 days?
+    const lastMinute = average(economyDays.slice(0, 3));
+    const early = average(economyDays.slice(30));
+    const saving = (1 - early / lastMinute) * 100;
+    document.getElementById("kpiBooking").textContent =
+        "31+ days ahead · save " + saving.toFixed(0) + "%";
     document.getElementById("airlineBadge").textContent = niceName(myAirline);
     document.getElementById("kpiRoute").textContent =
         topRoute.source_city + " → " + topRoute.destination_city;
@@ -115,7 +109,7 @@ function showInsights(data, economyDays, economyFare, businessFare, timeFares) {
     const premium = (lastMinute / early - 1) * 100;
     insights.push(
         "Economy tickets bought within 3 days of departure cost about " +
-        premium.toFixed(0) + "% more than tickets bought 30+ days ahead."
+        premium.toFixed(0) + "% more than tickets bought 31+ days ahead."
     );
 
     // 3. Cheapest and costliest airline
@@ -263,19 +257,14 @@ async function loadDashboard() {
             })
             .filter(t => t.fare > 0);
 
-        showCards(data, economyFare, businessFare);
+        showCards(data, economyFare, businessFare, economyDays);
         showInsights(data, economyDays, economyFare, businessFare, timeFares);
         showCharts(data, economyDays, businessDays, timeFares);
 
     } catch (error) {
         console.error(error);
-        alert("Dashboard data could not be loaded. Check that the backend is running and you are logged in.");
+        alert("Dashboard data could not be loaded. Check that the backend is running.");
     }
-}
-
-function logout() {
-    localStorage.clear();
-    window.location.href = "index.html";
 }
 
 loadDashboard();

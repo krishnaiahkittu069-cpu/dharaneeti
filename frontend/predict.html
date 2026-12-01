@@ -14,7 +14,6 @@
     <a href="dashboard.html">▦ Dashboard</a>
     <a class="active" href="predict.html">✈ Predict Fare</a>
     <a href="myflights.html">□ My Flights</a>
-    <a href="#" onclick="logout()">↪ Logout</a>
 </div>
 
 <div class="main">
@@ -94,15 +93,16 @@
         </div>
     </div>
 
-    <!-- Every prediction is saved by the backend; here we show the last 5 -->
+    <!-- Every prediction is saved by the backend; here we show the last 10 (click a row for all 6 airlines) -->
     <div class="panel">
-        <h3>Recent predictions <span class="tag">saved automatically</span></h3>
+        <h3>Recent predictions <span class="tag">click a row to see all 6 airlines</span></h3>
         <div class="scroll"><table id="historyTable"></table></div>
     </div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script src="config.js"></script>
 <script src="predict.js"></script>
 </body>
 </html>

@@ -1,5 +1,4 @@
 from fastapi import FastAPI, HTTPException, Query, Depends
-from auth import router as auth_router, get_current_user
 from dashboard_api import router as dashboard_router
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import (
@@ -26,7 +25,6 @@ app = FastAPI(
     version="2.0.0"
 )
 
-app.include_router(auth_router)
 app.include_router(dashboard_router)
 import os
 
@@ -38,6 +36,7 @@ origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
 )
@@ -195,8 +194,7 @@ def model_fare(
     stops: str,
  days_left: int = Query(ge=1, le=49),
     arrival_time: str = "Afternoon",
-    duration: float = Query(default=2.5, gt=0),
-    current_user: dict = Depends(get_current_user)
+    duration: float = Query(default=2.5, gt=0)
 ):
     if source_city == destination_city:
         raise HTTPException(status_code=400, detail="Source and destination cannot be the same.")
@@ -233,8 +231,7 @@ def home():
 
 @app.post("/predict")
 def predict_fare(
-    flight: FlightDetails,
-    current_user: dict = Depends(get_current_user)
+    flight: FlightDetails
 ):
 
     connection = None
@@ -342,9 +339,7 @@ def predict_fare(
 # --------------------------------------------------
 
 @app.get("/dashboard/summary")
-def dashboard_summary(
-    current_user: dict = Depends(get_current_user)
-):
+def dashboard_summary():
 
     connection = None
     cursor = None
@@ -392,9 +387,7 @@ def get_competitor_benchmark(
     travel_class: Optional[str] = Query(default=None),
     departure_time: Optional[str] = Query(default=None),
     stops: Optional[str] = Query(default=None),
-    days_left: Optional[int] = Query(default=None, ge=1),
-
-    current_user: dict = Depends(get_current_user)
+    days_left: Optional[int] = Query(default=None, ge=1)
 ):
 
     connection = None
@@ -477,9 +470,7 @@ def get_competitor_benchmark(
 # --------------------------------------------------
 
 @app.get("/trends")
-def get_trends(
-    current_user: dict = Depends(get_current_user)
-):
+def get_trends():
 
     connection = None
     cursor = None
@@ -567,9 +558,7 @@ def get_trends(
 # --------------------------------------------------
 
 @app.get("/history")
-def get_prediction_history(
-    current_user: dict = Depends(get_current_user)
-):
+def get_prediction_history():
 
     connection = None
     cursor = None
@@ -614,8 +603,7 @@ def get_prediction_history(
 
 @app.get("/history/{batch_id}")
 def get_prediction_by_batch(
-    batch_id: str,
-    current_user: dict = Depends(get_current_user)
+    batch_id: str
 ):
 
     connection = None
@@ -672,8 +660,7 @@ def get_prediction_by_batch(
 
 @app.post("/my-flights")
 def add_managed_flight(
-    flight: ManagedFlight,
-    current_user: dict = Depends(get_current_user)
+    flight: ManagedFlight
 ):
 
     connection = None
@@ -713,6 +700,21 @@ def add_managed_flight(
             flight.model_fare
         )
 
+        # Do not save the exact same scenario twice
+        cursor.execute("""
+            SELECT id FROM managed_flights
+            WHERE source_city = %s AND destination_city = %s
+              AND travel_class = %s AND departure_time = %s
+              AND stops = %s AND days_left = %s AND seats = %s
+              AND operating_cost = %s AND my_fare = %s
+            LIMIT 1
+        """, values[:9])
+        if cursor.fetchone():
+            raise HTTPException(
+                status_code=409,
+                detail="This exact scenario is already saved. Change a value to save a new one."
+            )
+
         cursor.execute(query, values)
 
         connection.commit()
@@ -721,6 +723,9 @@ def add_managed_flight(
             "message": "Flight added successfully.",
             "flight_id": cursor.lastrowid
         }
+
+    except HTTPException:
+        raise
 
     except Exception:
 
@@ -746,9 +751,7 @@ def add_managed_flight(
 # --------------------------------------------------
 
 @app.get("/my-flights")
-def get_managed_flights(
-    current_user: dict = Depends(get_current_user)
-):
+def get_managed_flights():
 
     connection = None
     cursor = None
@@ -792,9 +795,7 @@ def get_managed_flights(
 # --------------------------------------------------
 
 @app.get("/revenue-analysis")
-def revenue_analysis(
-    current_user: dict = Depends(get_current_user)
-):
+def revenue_analysis():
 
     connection = None
     cursor = None
@@ -810,6 +811,9 @@ def revenue_analysis(
                 source_city,
                 destination_city,
                 travel_class,
+                departure_time,
+                stops,
+                days_left,
                 seats,
                 operating_cost,
                 my_fare,
@@ -871,8 +875,7 @@ def revenue_analysis(
 
 @app.get("/my-flights/{flight_id}")
 def get_managed_flight(
-    flight_id: int,
-    current_user: dict = Depends(get_current_user)
+    flight_id: int
 ):
 
     connection = None
@@ -925,8 +928,7 @@ def get_managed_flight(
 @app.put("/my-flights/{flight_id}")
 def update_managed_flight(
     flight_id: int,
-    flight: ManagedFlight,
-    current_user: dict = Depends(get_current_user)
+    flight: ManagedFlight
 ):
 
     connection = None
@@ -1014,8 +1016,7 @@ def update_managed_flight(
 
 @app.delete("/my-flights/{flight_id}")
 def delete_managed_flight(
-    flight_id: int,
-    current_user: dict = Depends(get_current_user)
+    flight_id: int
 ):
 
     connection = None

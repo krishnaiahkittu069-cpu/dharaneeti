@@ -14,7 +14,6 @@
     <a class="active" href="dashboard.html">▦ Dashboard</a>
     <a href="predict.html">✈ Predict Fare</a>
     <a href="myflights.html">□ My Flights</a>
-    <a href="#" onclick="logout()">↪ Logout</a>
 </div>
 
 <div class="main">
@@ -37,8 +36,8 @@
 </div>
     <div class="kpis">
         <div class="kpi">
-            <div class="label">My airline</div>
-            <div class="value" id="kpiAirline">...</div>
+            <div class="label">Best time to book</div>
+            <div class="value small" id="kpiBooking">...</div>
         </div>
         <div class="kpi">
             <div class="label">Busiest route</div>
@@ -98,15 +97,10 @@
             <div class="chart"><canvas id="timeChart"></canvas></div>
         </div>
     </div>
-
-    <p class="note">
-        All numbers come from the historical fare data. Each record is a flight listing,
-        so "popular" and "busiest" mean most listed, not most booked.
-        Revenue by route = total fare value of my airline's listed flights.
-    </p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script src="config.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

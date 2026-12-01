@@ -4,21 +4,12 @@
 //   1. POST /predict    -> model predicts the fare of all 6 airlines (backend also saves them)
 //   2. GET  /benchmark  -> historical average fares on the same route and class
 //   3. We compare the two, show cards, a chart, a recommendation and a table
-//   4. GET  /history    -> show the last 5 saved predictions
+//   4. GET  /history    -> show the last 10 saved predictions (click one to see all 6 airlines)
 
 const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
     ? "http://127.0.0.1:8000"
     : "https://dharaneeti.onrender.com";
-// ---------- login check ----------
-const token = localStorage.getItem("access_token");
-const myAirline = localStorage.getItem("airline");   // "my flight"
-
-if (!token || !myAirline) {
-    window.location.href = "index.html";
-}
-
-document.getElementById("managerName").textContent =
-    localStorage.getItem("user_name") || "Revenue Manager";
+// "my airline" comes from config.js (no login)
 document.getElementById("airlineBadge").textContent = myAirline.replaceAll("_", " ");
 
 
@@ -31,16 +22,11 @@ function money(value) {
     return "₹" + Math.round(value).toLocaleString("en-IN");
 }
 
-function logout() {
-    localStorage.clear();
-    window.location.href = "index.html";
-}
-
 // One function for every API call (GET by default, POST when we pass a body)
 async function callApi(url, method, body) {
     const options = {
         method: method || "GET",
-        headers: { "Authorization": "Bearer " + token }
+        headers: {}
     };
     if (body) {
         options.headers["Content-Type"] = "application/json";
@@ -48,11 +34,6 @@ async function callApi(url, method, body) {
     }
 
     const response = await fetch(API + url, options);
-
-    if (response.status === 401) {          // login expired
-        logout();
-        throw new Error("Session expired. Please login again.");
-    }
 
     const result = await response.json();
     if (!response.ok) {
@@ -249,6 +230,10 @@ function showResults(flight, predictions, benchmark) {
 
 
 // ---------- recent predictions (from the database) ----------
+function toggleBatch(id) {
+    document.getElementById("batch-" + id).classList.toggle("hidden");
+}
+
 async function loadHistory() {
     try {
         const data = await callApi("/history");
@@ -265,17 +250,41 @@ async function loadHistory() {
             batches[id].push(row);
         });
 
-        const rows = order.slice(0, 5).map(id => {
+        const rows = order.slice(0, 10).map(id => {
             const list = batches[id];
             const first = list[0];
             const mine = list.find(r => r.airline === myAirline);
             const cheapest = list.reduce((a, b) =>
                 Number(a.predicted_price) <= Number(b.predicted_price) ? a : b);
-            return "<tr><td>" + String(first.created_at).replace("T", " ").slice(0, 16) + "</td><td>" +
+
+            // all 6 airlines of this prediction (same batch id), cheapest first
+            const sortedList = [...list].sort((a, b) => a.predicted_price - b.predicted_price);
+            const airlineRows = sortedList.map(r =>
+                "<tr" + (r.airline === myAirline ? ' class="mine-row"' : "") + "><td>" +
+                niceName(r.airline) + "</td><td>" + money(r.predicted_price) + "</td></tr>"
+            ).join("");
+
+            const params =
+                "<div class=\"detail-grid\">" +
+                "<div><span>From</span><b>" + first.source_city + "</b></div>" +
+                "<div><span>To</span><b>" + first.destination_city + "</b></div>" +
+                "<div><span>Class</span><b>" + first.travel_class + "</b></div>" +
+                "<div><span>Departure</span><b>" + niceName(first.departure_time) + "</b></div>" +
+                "<div><span>Arrival</span><b>" + niceName(first.arrival_time) + "</b></div>" +
+                "<div><span>Stops</span><b>" + niceName(first.stops) + "</b></div>" +
+                "<div><span>Duration</span><b>" + first.duration + " h</b></div>" +
+                "<div><span>Days left</span><b>" + first.days_left + "</b></div>" +
+                "</div>";
+
+            return "<tr class=\"click-row\" title=\"Click to see all 6 airlines\" onclick=\"toggleBatch('" + id + "')\"><td>" +
+                String(first.created_at).replace("T", " ").slice(0, 16) + "</td><td>" +
                 first.source_city + " → " + first.destination_city + "</td><td>" +
                 first.travel_class + "</td><td>" + first.days_left + "</td><td>" +
                 (mine ? money(mine.predicted_price) : "-") + "</td><td>" +
-                niceName(cheapest.airline) + " " + money(cheapest.predicted_price) + "</td></tr>";
+                niceName(cheapest.airline) + " " + money(cheapest.predicted_price) + "</td></tr>" +
+                "<tr class=\"detail-row hidden\" id=\"batch-" + id + "\"><td colspan=\"6\">" + params +
+                "<table class=\"mini\"><tr><th>Airline</th><th>Predicted fare</th></tr>" + airlineRows + "</table>" +
+                "</td></tr>";
         });
 
         document.getElementById("historyTable").innerHTML =

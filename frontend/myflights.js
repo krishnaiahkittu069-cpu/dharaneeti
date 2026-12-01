@@ -1,36 +1,23 @@
 const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
     ? "http://127.0.0.1:8000"
     : "https://dharaneeti.onrender.com";
-const token = localStorage.getItem("access_token");
-const myAirline = localStorage.getItem("airline");
-
-if (!token || !myAirline) {
-    window.location.href = "index.html";
-}
-
-document.getElementById("managerName").textContent =
-    localStorage.getItem("user_name") || "Revenue Manager";
+// "my airline" comes from config.js (no login)
 document.getElementById("airlineBadge").textContent = myAirline.replaceAll("_", " ");
 
 function niceName(text) { return text.replaceAll("_", " "); }
 function money(value) { return "₹" + Math.round(value).toLocaleString("en-IN"); }
-function logout() { localStorage.clear(); window.location.href = "index.html"; }
 function number(id) { return Number(document.getElementById(id).value); }
 
 async function callApi(url, method, body) {
     const options = {
         method: method || "GET",
-        headers: { "Authorization": "Bearer " + token }
+        headers: {}
     };
     if (body) {
         options.headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(body);
     }
     const response = await fetch(API + url, options);
-    if (response.status === 401) {
-        logout();
-        throw new Error("Session expired. Please login again.");
-    }
     const result = await response.json();
     if (!response.ok) {
         throw new Error(typeof result.detail === "string"
@@ -261,6 +248,10 @@ async function saveScenario() {
 }
 
 // ---------- saved scenarios ----------
+function toggleFlight(id) {
+    document.getElementById("flight-" + id).classList.toggle("hidden");
+}
+
 async function loadSaved() {
     try {
         const data = await callApi("/revenue-analysis");
@@ -274,7 +265,27 @@ async function loadSaved() {
 
         const rows = data.revenue_analysis.map(f => {
             const profit = Number(f.estimated_profit);
-            return "<tr><td>" + f.source_city + " → " + f.destination_city + "<br><small>" +
+            const stopsLabel = { zero: "Non-stop", one: "1 stop", two_or_more: "2+ stops" }[f.stops] || f.stops;
+
+            // all the parameters entered for this scenario (shown when the row is clicked)
+            const params =
+                "<div class=\"detail-grid\">" +
+                "<div><span>From</span><b>" + f.source_city + "</b></div>" +
+                "<div><span>To</span><b>" + f.destination_city + "</b></div>" +
+                "<div><span>Class</span><b>" + f.travel_class + "</b></div>" +
+                "<div><span>Departure</span><b>" + niceName(f.departure_time) + "</b></div>" +
+                "<div><span>Stops</span><b>" + stopsLabel + "</b></div>" +
+                "<div><span>Days left</span><b>" + f.days_left + "</b></div>" +
+                "<div><span>Tickets sold</span><b>" + f.seats + "</b></div>" +
+                "<div><span>Operating cost</span><b>" + money(f.operating_cost) + "</b></div>" +
+                "<div><span>My fare</span><b>" + money(f.my_fare) + "</b></div>" +
+                "<div><span>Model fare</span><b>" + money(f.model_fare) + "</b></div>" +
+                "<div><span>Revenue</span><b>" + money(f.potential_revenue) + "</b></div>" +
+                "<div><span>Profit</span><b>" + money(profit) + "</b></div>" +
+                "</div>";
+
+            return "<tr class=\"click-row\" title=\"Click to see all parameters\" onclick=\"toggleFlight(" + f.id + ")\"><td>" +
+                f.source_city + " → " + f.destination_city + "<br><small>" +
                 f.travel_class + "</small></td><td>" +
                 f.seats + "</td><td>" +
                 money(f.my_fare) + "</td><td>" +
@@ -282,7 +293,8 @@ async function loadSaved() {
                 money(f.potential_revenue) + "</td><td class=\"" + (profit >= 0 ? "good" : "bad") + "\">" +
                 money(profit) + "</td><td>" +
                 f.break_even_tickets + "</td><td>" +
-                '<button class="del-btn" onclick="deleteFlight(' + f.id + ')">✕</button></td></tr>';
+                '<button class="del-btn" onclick="event.stopPropagation(); deleteFlight(' + f.id + ')">✕</button></td></tr>' +
+                "<tr class=\"detail-row hidden\" id=\"flight-" + f.id + "\"><td colspan=\"8\">" + params + "</td></tr>";
         });
 
         document.getElementById("savedTable").innerHTML =
