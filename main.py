@@ -1,4 +1,6 @@
 from fastapi import FastAPI, HTTPException, Query, Depends
+from fastapi.responses import RedirectResponse
+import os
 from dashboard_api import router as dashboard_router
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import (
@@ -33,6 +35,8 @@ origins = [
     "http://localhost:5500",
     "https://dharaneeti-app.onrender.com"
 ]
+# Extra allowed websites (comma separated) can be set with the EXTRA_ORIGINS env variable
+origins += [o.strip() for o in os.getenv("EXTRA_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -45,7 +49,9 @@ app.add_middleware(
 # 2. LOAD TRAINED XGBOOST MODEL
 # --------------------------------------------------
 
-model = joblib.load("airfare_xgboost_pipeline.pkl")
+model = joblib.load(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "airfare_xgboost_pipeline.pkl")
+)
 
 
 # --------------------------------------------------
@@ -214,15 +220,34 @@ def model_fare(
     price = round(float(model.predict(input_data)[0]), 2)
     return {"model_fare": price}
 # --------------------------------------------------
-# 6. HOME API
+# 6. HOME + AIRLINES API
 # --------------------------------------------------
 
 @app.get("/")
 def home():
+    return RedirectResponse("/dashboard.html")
 
-    return {
-        "message": "Dharaneeti Airfare Analysis API is running!"
-    }
+
+# All airlines (used by the dropdown in the header of every page)
+@app.get("/airlines")
+def get_airlines():
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+        try:
+            cursor.execute(
+                "SELECT DISTINCT airline FROM historical_fares ORDER BY airline"
+            )
+            airlines = [row[0] for row in cursor.fetchall()]
+        finally:
+            cursor.close()
+            connection.close()
+        if airlines:
+            return {"airlines": airlines}
+    except Exception:
+        pass        # database not reachable -> use the built-in list
+
+    return {"airlines": CATEGORY_OPTIONS["airline"]}
 
 
 # --------------------------------------------------
@@ -1065,3 +1090,21 @@ def delete_managed_flight(
 
         if connection:
             connection.close()
+
+
+# --------------------------------------------------
+# SERVE THE WEBSITE (frontend folder) FROM THE SAME APP
+# Keep this at the very BOTTOM so API routes are matched first.
+# Open: https://<your-url>/  ->  dashboard page
+# --------------------------------------------------
+import os
+from fastapi.staticfiles import StaticFiles
+
+app.mount(
+    "/",
+    StaticFiles(
+        directory=os.path.join(os.path.dirname(__file__), "frontend"),
+        html=True
+    ),
+    name="frontend"
+)

@@ -1,9 +1,7 @@
 // dashboard.js - draws the Dashboard tab
 // 1. Ask backend for numbers  2. Show cards, insights, charts
 
-const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
-    ? "http://127.0.0.1:8000"
-    : "https://dharaneeti.onrender.com";
+// API address comes from config.js
 // "my airline" comes from config.js (no login)
 
 
@@ -72,8 +70,7 @@ function showCards(data, economyFare, businessFare, economyDays) {
     const saving = (1 - early / lastMinute) * 100;
     document.getElementById("kpiBooking").textContent =
         "31+ days ahead · save " + saving.toFixed(0) + "%";
-    document.getElementById("airlineBadge").textContent = niceName(myAirline);
-    document.getElementById("kpiRoute").textContent =
+        document.getElementById("kpiRoute").textContent =
         topRoute.source_city + " → " + topRoute.destination_city;
     document.getElementById("kpiDestination").textContent =
         topDestination.destination_city;

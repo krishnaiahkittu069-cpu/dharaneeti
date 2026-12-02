@@ -332,3 +332,19 @@ th { color: var(--muted); font-size: 12px; }
 .detail-grid span { display: block; font-size: 12px; color: #64748b; }
 .detail-grid b { font-size: 14px; }
 .mini { width: auto; min-width: 260px; margin-top: 6px; }
+
+/* airline dropdown in the header */
+.airline-select {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.airline-select option {
+    color: #111;
+    background: white;
+}

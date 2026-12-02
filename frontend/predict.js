@@ -6,11 +6,8 @@
 //   3. We compare the two, show cards, a chart, a recommendation and a table
 //   4. GET  /history    -> show the last 10 saved predictions (click one to see all 6 airlines)
 
-const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
-    ? "http://127.0.0.1:8000"
-    : "https://dharaneeti.onrender.com";
+// API address comes from config.js
 // "my airline" comes from config.js (no login)
-document.getElementById("airlineBadge").textContent = myAirline.replaceAll("_", " ");
 
 
 // ---------- helper functions ----------

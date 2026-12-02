@@ -1,17 +1,17 @@
 import time
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from database import get_connection
 
 router = APIRouter()
 
-# "My airline" - no login now, so it is fixed here (keep same as frontend/config.js)
+# Default airline if the page does not send one (the page sends the one picked in the dropdown)
 MY_AIRLINE = "Vistara"
 
 
 # historical_fares never changes while the app runs, so we calculate the
 # dashboard once and reuse it. It is rebuilt only after CACHE_SECONDS.
 CACHE_SECONDS = 60 * 60
-_cache = {"time": 0, "data": None}
+_cache = {}      # one cached dashboard per airline: {airline: (time, data)}
 
 
 def run_query(cursor, sql, params=()):
@@ -21,28 +21,30 @@ def run_query(cursor, sql, params=()):
 
 
 @router.get("/dashboard/market")
-def market_dashboard():
+def market_dashboard(airline: str = MY_AIRLINE):
     now = time.time()
-    if _cache["data"] is None or now - _cache["time"] > CACHE_SECONDS:
-        _cache["data"] = build_dashboard()
-        _cache["time"] = now
-    return _cache["data"]
+    saved = _cache.get(airline)
+    if saved is None or now - saved[0] > CACHE_SECONDS:
+        data = build_dashboard(airline)
+        _cache[airline] = (now, data)
+        return data
+    return saved[1]
 
 
-def build_dashboard():
+def build_dashboard(airline):
     # ONE database connection for all 7 queries (was 7 connections)
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
     try:
-        return _build_dashboard(cursor)
+        return _build_dashboard(cursor, airline)
     finally:
         cursor.close()
         connection.close()
 
 
-def _build_dashboard(cursor):
+def _build_dashboard(cursor, airline):
 
-    my_airline = MY_AIRLINE
+    my_airline = airline
 
     # 1) Busiest routes
     busiest_routes = run_query(cursor, """
